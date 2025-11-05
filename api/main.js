@@ -1,18 +1,28 @@
 const router = require("express").Router();
-const peliculasRouter = require("./peliculas/main");
+
+// importa los routers de cada módulo
+//const peliculasRouter = require("./peliculas/main");
 const usuariosRouter = require("./usuarios/main");
+// const categoriasRouter = require("./categoria/main");
+//const salasRouter = require("./salas/main");
+//const funcionesRouter = require("./funcion/main");
 
-const middleware = require('./middleware');
+const { middleware } = require("./middleware");
 
-router.use("/peliculas", peliculasRouter)
-router.use("/usuarios", usuariosRouter)
+// rutas públicasS
+router.use("/usuarios", usuariosRouter);
+//rutas solo admin meparece
+//router.use("/peliculas", middleware, peliculasRouter);
+// router.use("/categorias", middleware, categoriasRouter);
 
+//router.use("/salas", middleware, salasRouter);
+//router.use("/funciones", middleware, funcionesRouter);
 
-
+// endpoint principal de la api cine 
 router.get("/", function(req, res, next){
-    console.log("endpoint de API main");
-    res.send("endpoint de API main");
-})
+ console.log("Endpoint  de la API de Cine");
+ res.send(" enpoint de la api main");
+});        
 
-module.exports = router
 
+module.exports = router;
