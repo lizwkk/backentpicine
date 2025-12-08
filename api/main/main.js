@@ -1,13 +1,13 @@
 const router = require("express").Router();
 
 // importar módulos
-const loginRouter = require("./usuarios/login");
-const usuariosRouter = require("./usuarios/main");
-const peliculasRouter = require("./peliculas/main");
-const categoriasRouter = require("./categoria/main");
-const salasRouter = require("./salas/main");
-const funcionesRouter = require("./funcion/main");
-const reservasRouter = require("./reservas/main");
+const loginRouter = require("../usuarios/login");     // ✔ corregido
+const usuariosRouter = require("../usuarios/main");
+const peliculasRouter = require("../peliculas/main");
+const categoriasRouter = require("../categoria/main");
+const salasRouter = require("../salas/main");
+const funcionesRouter = require("../funcion/main");
+const reservasRouter = require("../reservas/main");
 
 // rutas reales bajo /api
 router.use("/login", loginRouter);

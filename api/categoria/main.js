@@ -2,27 +2,68 @@ const router = require("express").Router();
 const db = require("../../conexion");
 const middleware = require("../middleware");
 
-// Obtener categorías
-router.get("/", middleware([1, 2]), async function (req, res) {
+// ------------------------------
+// LISTAR CATEGORÍAS (Público)
+// ------------------------------
+router.get("/", async (req, res) => {
   try {
     const [rows] = await db.query("SELECT * FROM categorias");
     res.json(rows);
   } catch (error) {
     console.error(error);
-    res.status(500).send("Error al obtener categorías");
+    res.status(500).send("Ocurrió un error al obtener categorías");
   }
 });
 
-// Crear categoría (solo admin)
-router.post("/", middleware([1]), async function (req, res) {
+// ------------------------------
+// CREAR CATEGORÍA (Solo Admin)
+// ------------------------------
+router.post("/", middleware, async (req, res) => {
   const { nombre } = req.body;
 
   try {
-    await db.query("INSERT INTO categorias (nombre) VALUES (?)", [nombre]);
-    res.json({ status: "ok", msg: "Categoría creada" });
+    const sql = "INSERT INTO categorias (nombre) VALUES (?)";
+    await db.query(sql, [nombre]);
+
+    res.status(201).send("Categoría creada");
   } catch (error) {
     console.error(error);
-    res.status(500).send("Error al crear categoría");
+    res.status(500).send("Ocurrió un error al crear la categoría");
+  }
+});
+
+// ------------------------------
+// EDITAR CATEGORÍA (Solo Admin)
+// ------------------------------
+router.put("/:categoria_id", middleware, async (req, res) => {
+  const { categoria_id } = req.params;
+  const { nombre } = req.body;
+
+  try {
+    const sql = "UPDATE categorias SET nombre=? WHERE id=?";
+    await db.query(sql, [nombre, categoria_id]);
+
+    res.status(200).send("Categoría actualizada");
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Ocurrió un error al actualizar la categoría");
+  }
+});
+
+// ------------------------------
+// ELIMINAR CATEGORÍA (Solo Admin)
+// ------------------------------
+router.delete("/:categoria_id", middleware, async (req, res) => {
+  const { categoria_id } = req.params;
+
+  try {
+    const sql = "DELETE FROM categorias WHERE id=?";
+    await db.query(sql, [categoria_id]);
+
+    res.status(200).send("Categoría eliminada");
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Ocurrió un error al eliminar la categoría");
   }
 });
 
