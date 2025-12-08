@@ -2,32 +2,77 @@ const router = require("express").Router();
 const db = require("../../conexion");
 const middleware = require("../middleware");
 
-// Listar películas – admin + empleado
-router.get("/", middleware([1, 2]), async function (req, res) {
-  try {
-    const [rows] = await db.query("SELECT * FROM peliculas");
-    res.json(rows);
-  } catch (error) {
-    console.error(error);
-    res.status(500).send("Error");
-  }
+router.get("/", middleware, (req, res) => {
+  let sql = "SELECT * FROM peliculas";
+
+  db.query(sql)
+    .then(([peliculas]) => {
+      res.status(200).json(peliculas);
+    })
+    .catch((error) => {
+      console.error(error);
+      res.status(500).send("Ocurrió un error");
+    });
 });
 
-// Crear película – SOLO admin
-router.post("/", middleware([1]), async function (req, res) {
+router.post("/", middleware, (req, res) => {
   const { titulo, genero, duracion, categoria_id } = req.body;
 
-  try {
-    const sql =
-      "INSERT INTO peliculas (titulo, genero, duracion, categoria_id) VALUES (?,?,?,?)";
+  let sql = `
+    INSERT INTO peliculas (titulo, genero, duracion, categoria_id)
+    VALUES (?, ?, ?, ?)
+  `;
 
-    await db.query(sql, [titulo, genero, duracion, categoria_id]);
+  db.query(sql, [titulo, genero, duracion, categoria_id])
+    .then(() => {
+      res.status(201).send("Película creada");
+    })
+    .catch((error) => {
+      console.error(error);
+      res.status(500).send("Ocurrió un error");
+    });
+});
 
-    res.json({ status: "ok", msg: "Película creada" });
-  } catch (error) {
-    console.error(error);
-    res.status(500).send("Error");
-  }
+router.put("/:pelicula_id", middleware, (req, res) => {
+  const { pelicula_id } = req.params;
+  const { titulo, genero, duracion, categoria_id } = req.body;
+
+  let sql = `
+    UPDATE peliculas 
+    SET titulo=?, genero=?, duracion=?, categoria_id=?
+    WHERE id=?
+  `;
+
+  db.query(sql, [
+    titulo,
+    genero,
+    duracion,
+    categoria_id,
+    pelicula_id,
+  ])
+    .then(() => {
+      res.status(200).send("Película actualizada");
+    })
+    .catch((error) => {
+      console.error(error);
+      res.status(500).send("Ocurrió un error");
+    });
+});
+
+
+router.delete("/:pelicula_id", middleware, (req, res) => {
+  const { pelicula_id } = req.params;
+
+  let sql = "DELETE FROM peliculas WHERE id=?";
+
+  db.query(sql, [pelicula_id])
+    .then(() => {
+      res.status(200).send("Película eliminada");
+    })
+    .catch((error) => {
+      console.error(error);
+      res.status(500).send("Ocurrió un error");
+    });
 });
 
 module.exports = router;
