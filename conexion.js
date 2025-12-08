@@ -1,15 +1,14 @@
-const mysql = require('mysql2/promise');
+const mysql = require("mysql2/promise");
 
-const {connect} = require('./api/main')
+const { DBNAME, DBUSER, DBPASS, DBHOST } = process.env;
 
-const { DBUSER, DBPASS, DBHOST} = process.env
-
-const db= mysql.createPool({
-    user: DBUSER,
-    password:DBPASS,
-    host:DBHOST,
-    connectionLimit: 10,
-    queueLimit: 0
-})
+const db = mysql.createPool({
+  host: DBHOST,
+  user: DBUSER,
+  password: DBPASS,
+  database: DBNAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+});
 
 module.exports = db;

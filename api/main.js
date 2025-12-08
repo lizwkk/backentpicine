@@ -1,18 +1,16 @@
 const router = require("express").Router();
-const peliculasRouter = require("./peliculas/main");
-const usuariosRouter = require("./usuarios/main");
+const db = require("../../conexion");
+const middleware = require("../middleware");
 
-const middleware = require('./middleware');
+// Obtener lista de usuarios (solo admin)
+router.get("/", middleware([1]), async (req, res) => {
+  try {
+    const [rows] = await db.query("SELECT id, user, rol_id FROM usuarios");
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Error al obtener usuarios");
+  }
+});
 
-router.use("/peliculas", peliculasRouter)
-router.use("/usuarios", usuariosRouter)
-
-
-
-router.get("/", function(req, res, next){
-    console.log("endpoint de API main");
-    res.send("endpoint de API main");
-})
-
-module.exports = router
-
+module.exports = router;
