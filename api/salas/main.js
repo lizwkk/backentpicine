@@ -2,7 +2,7 @@ const router = require("express").Router();
 const db = require("../../conexion");
 const middleware = require("../middleware");
 
-// Listar salas
+// Listar salas (admin + empleado)
 router.get("/", middleware([1, 2]), async (req, res) => {
   try {
     const [rows] = await db.query("SELECT * FROM salas");

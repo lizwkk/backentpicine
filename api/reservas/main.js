@@ -3,23 +3,19 @@ const db = require("../../conexion");
 const middleware = require("../middleware");
 const { v4: uuid } = require("uuid");
 
-// Crear reserva
-router.post("/", middleware([1, 2]), async function (req, res) {
+// Crear reserva (admin + empleado)
+router.post("/", middleware([1, 2]), async (req, res) => {
   const { usuario_id, funcion_id, email, medio_pago } = req.body;
 
   try {
     const codigo_ticket = "AURA-" + uuid().slice(0, 8).toUpperCase();
 
-    const sql =
-      "INSERT INTO reservas (usuario_id, funcion_id, email, medio_pago, codigo_ticket, fecha_reserva) VALUES (?, ?, ?, ?, ?, NOW())";
-
-    await db.query(sql, [
-      usuario_id,
-      funcion_id,
-      email,
-      medio_pago,
-      codigo_ticket,
-    ]);
+    await db.query(
+      `INSERT INTO reservas
+       (usuario_id, funcion_id, email, medio_pago, codigo_ticket, fecha_reserva)
+       VALUES (?, ?, ?, ?, ?, NOW())`,
+      [usuario_id, funcion_id, email, medio_pago, codigo_ticket]
+    );
 
     res.json({
       status: "ok",
@@ -32,13 +28,13 @@ router.post("/", middleware([1, 2]), async function (req, res) {
   }
 });
 
-// Listar reservas
-router.get("/", middleware([1]), async function (req, res) {
+// Listar reservas (solo admin)
+router.get("/", middleware([1]), async (req, res) => {
   try {
     const [rows] = await db.query("SELECT * FROM reservas");
     res.json(rows);
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    console.error(error);
     res.status(500).send("Error al obtener reservas");
   }
 });

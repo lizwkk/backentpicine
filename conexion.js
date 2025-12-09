@@ -1,9 +1,9 @@
 const mysql = require("mysql2/promise");
 
-const { DBNAME, DBUSER, DBPASS, DBHOST } = process.env;
+const { DBNAME, DBUSER, DBPASS } = process.env;
 
 const db = mysql.createPool({
-  host: DBHOST,
+  host: "127.0.0.1",   // ← IMPORTANTE
   user: DBUSER,
   password: DBPASS,
   database: DBNAME,
