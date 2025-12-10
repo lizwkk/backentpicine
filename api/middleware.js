@@ -36,3 +36,37 @@ function middleware(roles = []) {
 }
 
 module.exports = middleware;
+
+
+
+
+const jwt = require("jsonwebtoken");
+
+module.exports = (rolesPermitidos = []) => {
+  return (req, res, next) => {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      return res.status(401).send("Token requerido");
+    }
+
+    try {
+      const token = auth.split(" ")[1];
+      const decoded = jwt.verify(token, process.env.TOKEN_SECRET);
+
+      // guardamos el usuario si existe
+      req.usuario = decoded || null;
+
+      // si hay control de roles
+      if (rolesPermitidos.length > 0 && decoded?.rol) {
+        if (!rolesPermitidos.includes(decoded.rol)) {
+          return res.status(403).send("No autorizado");
+        }
+      }
+
+      next();
+    } catch (error) {
+      return res.status(401).send("Token inválido");
+    }
+  };
+};
